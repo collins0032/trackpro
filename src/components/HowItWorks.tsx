@@ -28,56 +28,25 @@ export function HowItWorks() {
   useLayoutEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const ctx = gsap.context(() => {
-      const isDesktop = window.matchMedia("(min-width: 1024px)").matches;
       const stepEls = gsap.utils.toArray<HTMLElement>(".how-step");
 
-      if (isDesktop) {
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: rootRef.current,
-            start: "top top",
-            end: `+=${stepEls.length * 90}%`,
-            pin: true,
-            scrub: 0.6,
-          },
-        });
-        stepEls.forEach((el, i) => {
-          tl.fromTo(
-            el,
-            { autoAlpha: 0, y: 60 },
-            { autoAlpha: 1, y: 0, duration: 1, ease: "power2.out" },
-            i * 1
-          );
-          if (i < stepEls.length - 1) {
-            tl.to(el, { autoAlpha: 0.15, y: -30, duration: 1, ease: "power2.in" }, i * 1 + 0.75);
+      // A robust per-step reveal that does not rely on ScrollTrigger pinning.
+      // Pinning + Lenis smooth-scroll often mis-sync, leaving all absolutely
+      // stacked desktop steps overlapping. A scroll-triggered fade keeps the
+      // content readable in every scroll state.
+      stepEls.forEach((el) => {
+        gsap.fromTo(
+          el,
+          { autoAlpha: 0, y: 40 },
+          {
+            autoAlpha: 1,
+            y: 0,
+            duration: 0.8,
+            ease: "power2.out",
+            scrollTrigger: { trigger: el, start: "top 85%" },
           }
-        });
-
-        gsap.to(".how-progress-fill", {
-          scaleX: 1,
-          ease: "none",
-          scrollTrigger: {
-            trigger: rootRef.current,
-            start: "top top",
-            end: `+=${stepEls.length * 90}%`,
-            scrub: true,
-          },
-        });
-      } else {
-        stepEls.forEach((el) => {
-          gsap.fromTo(
-            el,
-            { autoAlpha: 0, y: 40 },
-            {
-              autoAlpha: 1,
-              y: 0,
-              duration: 0.8,
-              ease: "power2.out",
-              scrollTrigger: { trigger: el, start: "top 80%" },
-            }
-          );
-        });
-      }
+        );
+      });
     }, rootRef);
     return () => ctx.revert();
   }, []);
@@ -86,9 +55,9 @@ export function HowItWorks() {
     <section
       id="how"
       ref={rootRef}
-      className="relative w-full bg-ink lg:h-[100svh] lg:overflow-hidden"
+      className="relative w-full bg-ink"
     >
-      <div className="mx-auto grid h-full max-w-7xl grid-rows-[auto_1fr] gap-10 px-6 py-24 md:px-10 lg:py-28">
+      <div className="mx-auto grid max-w-7xl grid-rows-[auto_1fr] gap-10 px-6 py-24 md:px-10 lg:py-28">
         <header className="flex flex-col items-start justify-between gap-6 md:flex-row md:items-end">
           <div>
             <span className="mono-tag">§ 01 · how</span>
@@ -98,33 +67,25 @@ export function HowItWorks() {
               <span className="text-bone/50">Then we take over.</span>
             </h2>
           </div>
-          <div className="how-progress hidden h-px w-64 overflow-hidden bg-bone/15 lg:block">
-            <div className="how-progress-fill h-full origin-left scale-x-0 bg-lime" />
-          </div>
         </header>
 
-        <div className="relative lg:grid lg:grid-cols-12 lg:gap-10">
-          <div className="hidden lg:col-span-5 lg:block">
-            <div className="mono-tag">signal / route / arrival</div>
-          </div>
+        <div className="flex flex-col gap-12">
+          <div className="mono-tag">signal / route / arrival</div>
 
-          <div className="relative lg:col-span-7">
-            <div className="flex flex-col gap-16 lg:absolute lg:inset-0 lg:gap-0">
-              {steps.map((s, i) => (
-                <article
-                  key={s.n}
-                  className="how-step lg:absolute lg:inset-0 lg:flex lg:flex-col lg:justify-center"
-                  style={{ zIndex: 10 + i }}
-                >
-                  <div className="flex items-baseline gap-6">
-                    <span className="font-display text-6xl text-lime md:text-7xl">{s.n}</span>
-                    <span className="mono-tag">step {i + 1} of 3</span>
-                  </div>
-                  <h3 className="mt-6 font-display text-4xl md:text-5xl">{s.title}</h3>
-                  <p className="mt-5 max-w-lg text-pretty text-lg text-bone/70">{s.body}</p>
-                </article>
-              ))}
-            </div>
+          <div className="grid gap-12 lg:grid-cols-3 lg:gap-10">
+            {steps.map((s, i) => (
+              <article
+                key={s.n}
+                className="how-step"
+              >
+                <div className="flex items-baseline gap-6">
+                  <span className="font-display text-6xl text-lime md:text-7xl">{s.n}</span>
+                  <span className="mono-tag">step {i + 1} of 3</span>
+                </div>
+                <h3 className="mt-6 font-display text-4xl md:text-5xl">{s.title}</h3>
+                <p className="mt-5 max-w-lg text-pretty text-lg text-bone/70">{s.body}</p>
+              </article>
+            ))}
           </div>
         </div>
       </div>
