@@ -12,7 +12,6 @@ import { useEffect, type ReactNode } from "react";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { Toaster } from "../components/ui/sonner";
-import { DemoNotice } from "../components/DemoNotice";
 
 function NotFoundComponent() {
   return (
@@ -133,7 +132,6 @@ function RootComponent() {
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       <Outlet />
       <Toaster />
-      <DemoNotice />
     </QueryClientProvider>
   );
 }

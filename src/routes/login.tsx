@@ -3,7 +3,6 @@ import { useState, useEffect } from "react";
 import { toast } from "sonner";
 import { Mail, Lock, LogIn } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { isAdminEmail, disableDemoNotice } from "@/lib/demoNotice";
 
 export const Route = createFileRoute("/login")({
   component: Login,
@@ -62,12 +61,6 @@ function Login() {
       }
 
       localStorage.setItem("userLoggedIn", JSON.stringify(userData));
-
-      // Disable the demo-website popup when the logged-in user is an admin.
-      if (isAdminEmail(email)) {
-        disableDemoNotice();
-      }
-
       toast.success("✓ Login successful! Redirecting...");
 
       setTimeout(() => {
